@@ -353,7 +353,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <button role="tab" id="tabAvail" aria-selected="false" aria-controls="availView">ที่นั่งคงเหลือ</button>
       <button role="tab" id="tabDrink" aria-selected="false" aria-controls="drinkView">เครื่องดื่ม</button>
       <button role="tab" id="tabReport" aria-selected="false" aria-controls="reportView">รายงาน</button>
-      <button role="tab" id="tabDraw" aria-selected="false" aria-controls="drawView">Lucky Draw</button>
+      <button role="tab" id="tabDraw" aria-selected="false" aria-controls="drawView" hidden>Lucky Draw</button>
     </div>
     <span class="live" id="live"><i></i><span id="liveTxt">กำลังเชื่อมต่อ…</span></span>
     <button class="btn" id="csvBtn" hidden>ส่งออกรายชื่อ (CSV)</button>
@@ -2098,7 +2098,7 @@ function showTab(which){
 }
 $('tabPlan').onclick=()=>showTab('plan'); $('tabSeat').onclick=()=>showTab('seat'); $('tabAvail').onclick=()=>showTab('avail'); $('tabDrink').onclick=()=>showTab('drink'); $('tabReport').onclick=()=>showTab('report'); $('tabDraw').onclick=()=>showTab('draw');
 let startTab='plan'; try{startTab=localStorage.getItem('xmas2026-tab')||'plan';}catch(e){}
-if(location.hash==='#seats') startTab='seat'; if(location.hash==='#remaining') startTab='avail'; if(location.hash==='#drinks') startTab='drink'; if(location.hash==='#report') startTab='report'; if(location.hash==='#draw') startTab='draw'; if(location.hash==='#plan') startTab='plan';
+if(location.hash==='#seats') startTab='seat'; if(location.hash==='#remaining') startTab='avail'; if(location.hash==='#drinks') startTab='drink'; if(location.hash==='#report') startTab='report'; if(location.hash==='#plan') startTab='plan'; if(startTab==='draw') startTab='seat'; // no Lucky Draw at Christmas Eve
 
 // ================= boot =================
 async function fontsReady(){
