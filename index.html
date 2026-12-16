@@ -736,35 +736,39 @@ function setLive(cls,txt){$('live').className='live '+cls; $('liveTxt').textCont
 function uid(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function defaults(){
-  // Christmas Eve 2026 · Crocodile Bar & Grill — follows the floor plan (ผังโต๊ะ)
+  // Christmas Eve 2026 · Crocodile Bar & Grill — follows the latest floor plan (ผังโต๊ะ)
   // B11–B22 lawn by the beach · M11–M16 front row by the trees · M21–M23/M31–M33 in the tent (wooden tables)
   // M24–M27/M34–M37 wooden deck (black tables). All tables 4 seats, square.
   const it=[]; let n=0;
   const add=o=>{o.id='i'+(++n); o.rot=o.rot||0; it.push(o);};
-  const at=(px,py,o)=>{const [x,z]=P(px,py); add(Object.assign({x,z},o));};
-  const T=(l,x,y,color)=>at(x,y,{type:'table',label:l,seats:4,shape:'square',color});
-  // lawn by the beach: 4 rows x 3
-  [[11,12,13],[14,15,16],[17,18,19],[20,21,22]].forEach((row,r)=>row.forEach((k,c)=>T('B'+k,430+c*70,116+r*36,'white')));
-  // front row along the trees
-  [11,12,13,14,15,16].forEach((k,i)=>T('M'+k,175+i*66,282,'black'));
-  // tent (wooden tables) + deck (black tables)
-  [21,22,23].forEach((k,i)=>T('M'+k,150+i*62,342,'wood'));
-  [31,32,33].forEach((k,i)=>T('M'+k,150+i*62,405,'wood'));
-  [24,25,26,27].forEach((k,i)=>T('M'+k,365+i*64,342,'black'));
-  [34,35,36,37].forEach((k,i)=>T('M'+k,365+i*64,405,'black'));
+  const F=(X,Y)=>[15+X*0.2984, 65+Y*0.268];          // floor-plan image px -> map px
+  const at=(X,Y,o)=>{const [px,py]=F(X,Y), [x,z]=P(px,py); add(Object.assign({x,z},o));};
+  const T=(l,X,Y,color,rot)=>at(X,Y,{type:'table',label:l,seats:4,shape:'square',color,rot:rot||0});
+  // lawn by the beach (3 x 3)
+  [['B11',485,115],['B12',675,115],['B13',865,115],['B14',485,235],['B15',675,235],['B16',865,235],['B17',485,378],['B21',675,378],['B22',865,378]].forEach(([l,X,Y])=>T(l,X,Y,'black'));
+  // front row by the trees
+  [['M11',495],['M12',685],['M13',875],['M14',1065],['M15',1250]].forEach(([l,X])=>T(l,X,715,'black'));
+  T('M16',1495,770,'black',25);
+  // tent (wooden tables, cushioned chairs)
+  [['M21',495,945],['M22',685,945],['M23',875,945],['M31',490,1220],['M32',685,1220],['M33',875,1220]].forEach(([l,X,Y])=>T(l,X,Y,'wood'));
+  // wooden deck (black tables)
+  [['M24',1065,945],['M25',1250,945],['M26',1445,945],['M34',1065,1220],['M35',1250,1220],['M37',1070,1500],['M36',1255,1500]].forEach(([l,X,Y])=>T(l,X,Y,'black'));
+  T('M27',1650,920,'black',25);
   // entertainment & service
-  at(262,226,{type:'stage',label:'CABARET',w:8,d:3});
-  at(612,262,{type:'stage',label:'LIVE BAND',w:5,d:3});
-  at(584,248,{type:'speaker'}); at(640,248,{type:'speaker'});
-  at(668,196,{type:'xtree',label:'ต้นคริสต์มาส'});
-  at(480,82,{type:'fire',label:'Fire Show'});
-  at(235,128,{type:'gazebo',label:'ซุ้ม 5 Romantic',w:5,d:5});
-  at(108,290,{type:'bar',label:'BAR',w:8,d:1.3,rot:90});
-  at(470,470,{type:'buffet',label:'อาหาร · Buffet',w:18,d:3});
+  at(690,540,{type:'stage',label:'คาบาเรต์',w:9,d:3});
+  at(1200,395,{type:'stage',label:'นักร้อง',w:4,d:3});
+  at(1110,395,{type:'speaker'}); at(1290,395,{type:'speaker'});
+  at(1195,185,{type:'xtree',label:'ต้นคริสต์มาส'});
+  at(2150,350,{type:'fire',label:'โชว์ไฟ'});
+  at(200,130,{type:'gazebo',label:'ซุ้ม 5 Romantic',w:6,d:6});
+  at(1895,410,{type:'gazebo',label:'เต็นท์',w:5,d:5});
+  at(1895,610,{type:'gazebo',label:'เต็นท์',w:5,d:5});
+  at(1790,1065,{type:'buffet',label:'อาหาร',w:8,d:2,rot:90});
+  at(2075,890,{type:'buffet',label:'อาหาร',w:12,d:2});
+  at(2035,1280,{type:'buffet',label:'อาหาร',w:12,d:2});
   // greenery
-  [[352,252],[560,250],[640,330],[660,430]].forEach(([x,y])=>at(x,y,{type:'tree'}));
-  [[188,112],[194,146],[282,104],[288,156],[150,200],[196,212]].forEach(([x,y])=>at(x,y,{type:'shrub'}));
-  [210,240,270].forEach(x=>at(x,180,{type:'shrub',dark:1}));
+  [[1160,580],[2150,700],[2100,1050]].forEach(([X,Y])=>at(X,Y,{type:'tree'}));
+  [[60,210],[60,290],[60,370],[110,250],[110,330],[330,100],[330,170],[330,240],[330,310],[330,390]].forEach(([X,Y])=>at(X,Y,{type:'shrub'}));
   return it;
 }
 
@@ -833,23 +837,20 @@ function M(color,o){const k=color+JSON.stringify(o||{}); return mats[k]||(mats[k
 const site=new THREE.Group(); scene.add(site);
 function zone(x1,y1,x2,y2,color,h){const [a,b]=P(x1,y1),[c,d]=P(x2,y2); h=h||0.04; const m=new THREE.Mesh(new THREE.BoxGeometry(c-a,h,d-b),M(color)); m.position.set((a+c)/2,h/2,(b+d)/2); m.receiveShadow=true; site.add(m);}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,150),M('#1b2d20')); ground.rotation.x=-Math.PI/2; ground.position.set(0,-0.02,(65-CY)*S-18+75); ground.receiveShadow=true; scene.add(ground);
-zone(15,65,700,500,'#5f6b4a',0.02);
-zone(15,65,700,100,'#d8c79a',0.04);                 // beach sand
-zone(330,100,645,240,'#4f8a42',0.06);               // lawn by the beach
-zone(300,100,328,248,'#e9e2d0',0.07);               // walkway
-zone(95,248,645,495,'#a8703f',0.12);                // wooden deck
-zone(645,240,700,500,'#6fae55',0.05);               // artificial grass
-zone(15,240,95,500,'#e8dcc6',0.05);                 // building slab
-function instances(geo,mat,list,sy){const im=new THREE.InstancedMesh(geo,mat,list.length); const o=new THREE.Object3D(); list.forEach(([px,py],i)=>{const [x,z]=P(px,py); o.position.set(x,sy,z); o.rotation.y=i*1.7; o.updateMatrix(); im.setMatrixAt(i,o.matrix);}); im.castShadow=true; im.receiveShadow=true; site.add(im);}
-const hedges=[]; for(let x=110;x<=640;x+=13) hedges.push([x,499]); for(let y=105;y<=235;y+=13) hedges.push([20,y]);
-instances(new THREE.SphereGeometry(0.75,10,8),M('#2f6a35',{emissive:'#1f5a26',emissiveIntensity:.45}),hedges,0.55);
-(function(){ // deck planks
-  const pm=M('#7d4f2a',{roughness:.9}); const [x1]=P(95,0),[x2]=P(645,0); for(let py=256;py<=492;py+=8){ const [,z]=P(0,py); const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,0.01,0.05),pm); m.position.set((x1+x2)/2,0.125,z); site.add(m); }
-  // Crocodile Bar & Grill building (red roof)
-  const [b1x,b1z]=P(18,244),[b2x,b2z]=P(92,496); const bw=b2x-b1x, bd=b2z-b1z;
+zone(15,65,700,500,'#d8c79a',0.02);                // sand / ground
+function polyZone(pts,color,h){const sh=new THREE.Shape(); pts.forEach(([px,py],i)=>{const [x,z]=P(px,py); i?sh.lineTo(x,-z):sh.moveTo(x,-z);}); const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),M(color)); m.rotation.x=-Math.PI/2; m.position.y=h; m.receiveShadow=true; site.add(m);}
+zone(15,78,437,191,'#7fbf5a',0.06);                // lawn by the beach
+zone(437,78,603,191,'#3f9a45',0.065);              // artificial grass
+zone(15,191,700,220,'#efe6d0',0.05);               // walkway
+zone(15,220,105,500,'#e2d6be',0.05);               // road
+polyZone([[105,220],[403,220],[549,303],[455,420],[412,491],[105,491]],'#c9905a',0.12);   // wooden deck
+polyZone([[300,500],[412,491],[455,420],[470,368],[560,400],[700,395],[700,500]],'#4fa9d6',0.08); // sea
+(function(){ // deck planks (rectangular part) + Crocodile Bar & Grill building
+  const pm=M('#a8703f',{roughness:.9}); const [x1]=P(105,0),[x2]=P(400,0); for(let py=226;py<=488;py+=8){ const [,z]=P(0,py); const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,0.01,0.05),pm); m.position.set((x1+x2)/2,0.125,z); site.add(m); }
+  const [b1x,b1z]=P(114,442),[b2x,b2z]=P(300,500); const bw=b2x-b1x, bd=b2z-b1z;
   const wall=new THREE.Mesh(new THREE.BoxGeometry(bw,3.2,bd),M('#efe6d6')); wall.position.set((b1x+b2x)/2,1.6,(b1z+b2z)/2); wall.castShadow=true; wall.receiveShadow=true; site.add(wall);
-  const roofG=new THREE.CylinderGeometry(0.01,bw*0.72,2.6,4,1); roofG.rotateY(Math.PI/4);
-  const roof=new THREE.Mesh(roofG,M('#8e2430',{roughness:.7})); roof.scale.set(1,1,bd/bw); roof.position.set((b1x+b2x)/2,4.5,(b1z+b2z)/2); roof.castShadow=true; site.add(roof);
+  const roofG=new THREE.CylinderGeometry(0.01,0.72,2.6,4,1); roofG.rotateY(Math.PI/4);
+  const roof=new THREE.Mesh(roofG,M('#8e2430',{roughness:.7})); roof.scale.set(bw,1,bd); roof.position.set((b1x+b2x)/2,4.5,(b1z+b2z)/2); roof.castShadow=true; site.add(roof);
 })();
 const deco={};
 
@@ -905,23 +906,23 @@ function makePalm(h,lean,seed){
   // beach palms (lit)
   let s=1; for(let x=xL-30;x<=xR+30;x+=11){ const p=makePalm(6.5+((s*37)%5)*0.6,1.2+((s*13)%4)*0.35,s); p.position.set(x+((s*7)%5)-2,0,zTop-5-((s*11)%6)); site.add(p); s++; }
   for(let z=zTop+6;z<=zBot+4;z+=13){ [xL-6,xR+6].forEach(x=>{const p=makePalm(6+((s*17)%4)*0.6,1.0,s); p.position.set(x,0,z); site.add(p); s++;}); }
-  // fairy lights over the deck (BEO: fairy lights at Crocodile Bar & Grill)
-  const [d1x,d1z]=P(330,258), [d2x,d2z]=P(640,488);
-  for(let i=0;i<=5;i++){const x=d1x+i*(d2x-d1x)/5; pole(x,d1z,4.8); pole(x,d2z,4.8); strand(x,d1z,x,d2z,4.6,4.6,1.1); if(i<5){const xn=d1x+(i+1)*(d2x-d1x)/5; strand(x,d1z,xn,d2z,4.6,4.6,1.2); strand(x,d1z,xn,d1z,4.6,4.6,.35); strand(x,d2z,xn,d2z,4.6,4.6,.35);}}
+  // fairy lights over the deck
+  const [d1x,d1z]=P(310,232), [d2x,d2z]=P(410,480);
+  for(let i=0;i<=3;i++){const x=d1x+i*(d2x-d1x)/3; pole(x,d1z,4.8); pole(x,d2z,4.8); strand(x,d1z,x,d2z,4.6,4.6,1.1); if(i<3){const xn=d1x+(i+1)*(d2x-d1x)/3; strand(x,d1z,xn,d2z,4.6,4.6,1.2); strand(x,d1z,xn,d1z,4.6,4.6,.35); strand(x,d2z,xn,d2z,4.6,4.6,.35);}}
   // lawn lights
-  const [g1x,g1z]=P(340,104), [g2x,g2z]=P(640,236);
-  for(let i=0;i<=4;i++){const x=g1x+i*(g2x-g1x)/4; pole(x,g1z,4.2); pole(x,g2z,4.2); strand(x,g1z,x,g2z,4,4,1.0);}
+  const [g1x,g1z]=P(135,80), [g2x,g2z]=P(300,188);
+  for(let i=0;i<=3;i++){const x=g1x+i*(g2x-g1x)/3; pole(x,g1z,4.2); pole(x,g2z,4.2); strand(x,g1z,x,g2z,4,4,1.0);}
   // white tent over M21–M23 / M31–M33 (ในเต็นท์)
-  const [t1x,t1z]=P(118,312), [t2x,t2z]=P(318,436), H=3.4, tM=M('#f4f4f2',{metalness:.3,roughness:.4});
+  const [t1x,t1z]=P(110,290), [t2x,t2z]=P(301,437), H=3.4, tM=M('#f4f4f2',{metalness:.3,roughness:.4});
   const tb=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tM); m.position.set(x,y,z); m.castShadow=true; site.add(m);};
   [t1x,t2x].forEach(x=>[t1z,t2z].forEach(z=>tb(0.18,H,0.18,x,H/2,z)));
   tb(t2x-t1x,0.16,0.16,(t1x+t2x)/2,H,t1z); tb(t2x-t1x,0.16,0.16,(t1x+t2x)/2,H,t2z); tb(0.16,0.16,t2z-t1z,t1x,H,(t1z+t2z)/2); tb(0.16,0.16,t2z-t1z,t2x,H,(t1z+t2z)/2);
   const tg=new THREE.CylinderGeometry(0.01,1,1.6,4,1); tg.rotateY(Math.PI/4);
   const canopy=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({color:'#fbfaf6',transparent:true,opacity:.18,roughness:1,side:THREE.DoubleSide,depthWrite:false,emissive:'#3a3226',emissiveIntensity:.3}));
-  canopy.scale.set((t2x-t1x)*0.71,1,(t2z-t1z)*0.71); canopy.position.set((t1x+t2x)/2,H+0.8,(t1z+t2z)/2); canopy.castShadow=false; canopy.userData.noShadow=1; site.add(canopy);
+  canopy.scale.set((t2x-t1x)*0.71,1,(t2z-t1z)*0.71); canopy.position.set((t1x+t2x)/2,H+0.8,(t1z+t2z)/2); canopy.castShadow=false; site.add(canopy);
   for(let i=0;i<=5;i++){const x=t1x+i*(t2x-t1x)/5; strand(x,t1z,x,t2z,H-0.1,H-0.1,.6,0.45);}
   // red & gold lanterns along the deck edge
-  const lan=[]; for(let x=110;x<=640;x+=30) lan.push(P(x,494)); for(let y=262;y<=488;y+=30) lan.push(P(644,y));
+  const lan=[]; for(let y=228;y<=488;y+=26) lan.push(P(103,y)); for(let x=130;x<=400;x+=27) lan.push(P(x,222));
   const lanBody=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.55,0.34),new THREE.MeshBasicMaterial({color:'#ff6a5a'}),lan.length), lanCap=new THREE.InstancedMesh(new THREE.ConeGeometry(0.3,0.25,4),M('#1e1a16'),lan.length);
   const o=new THREE.Object3D(); lan.forEach(([x,z],i)=>{o.position.set(x,0.42,z); o.rotation.set(0,Math.PI/4,0); o.updateMatrix(); lanBody.setMatrixAt(i,o.matrix); o.position.y=0.82; o.updateMatrix(); lanCap.setMatrixAt(i,o.matrix);}); site.add(lanBody); site.add(lanCap);
   bulbMesh(strandA,bulbA); bulbMesh(strandB,bulbB);
@@ -1258,13 +1259,15 @@ let selT=null, selS=null, formStatus='reserved', dirty=false, loadedStamp=null;
 const svgMap=$('map');
 (function backdrop(){
   const g=el('g',{},svgMap); const R=(x,y,w,h,f,rx)=>el('rect',{x,y,width:w,height:h,fill:f,rx:rx||0},g);
-  R(15,65,685,435,'var(--map-bg)',6);
-  R(15,65,685,35,'var(--map-cream)'); R(330,100,315,140,'var(--lawn)'); R(300,100,28,148,'var(--panel)');
-  R(95,248,550,247,'var(--deck)',3); R(645,240,55,260,'var(--lawn)'); R(15,240,80,260,'#8e2430',3);
-  el('rect',{x:118,y:312,width:200,height:124,fill:'none',stroke:'var(--tent)','stroke-width':2,'stroke-dasharray':'5 3',rx:3},g);
+  R(15,65,685,435,'var(--map-cream)',6);
+  R(15,78,422,113,'var(--lawn)'); R(437,78,166,113,'#5fae5b'); R(15,191,685,29,'var(--panel)'); R(15,220,90,280,'var(--map-bg)');
+  el('path',{d:'M105,220 L403,220 L549,303 L455,420 L412,491 L105,491 Z',fill:'var(--deck)'},g);
+  el('path',{d:'M300,500 L412,491 L455,420 L470,368 L560,400 L700,395 L700,500 Z',fill:'#8fc8e8'},g);
+  R(114,442,186,58,'#8e2430',3);
+  el('rect',{x:110,y:290,width:191,height:147,fill:'none',stroke:'var(--tent)','stroke-width':2,'stroke-dasharray':'5 3',rx:3},g);
   const lab=(x,y,txt,st)=>{const t=el('text',{x,y,class:'zlabel'},g); if(st) t.setAttribute('style',st); t.textContent=txt;};
-  lab(360,80,'ทะเล · หาด'); lab(372,170,'สนามหญ้า (B)'); lab(218,446,'ในเต็นท์ (M21–M33)'); lab(500,446,'ลานไม้ (M24–M37)');
-  lab(55,370,'CROCODILE','fill:#fff'); lab(55,384,'BAR & GRILL','fill:#fff'); lab(314,176,'ทางเดิน');
+  lab(60,208,'ทางเดิน'); lab(60,360,'ถนน'); lab(520,108,'หญ้าเทียม'); lab(650,110,'ทราย'); lab(610,470,'ทะเล');
+  lab(205,431,'ในเต็นท์ (M21–M33)','font-size:7px'); lab(207,478,'CROCODILE BAR & GRILL','fill:#fff');
 })();
 const decoLayer=el('g',{},svgMap), tLayer=el('g',{},svgMap);
 let mapT=0; function renderSeatMapSoon(){clearTimeout(mapT); mapT=setTimeout(()=>{renderSeatAll();},60);}
